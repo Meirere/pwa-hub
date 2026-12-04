@@ -90,6 +90,21 @@ h1 {
   background: linear-gradient(135deg, #16a34a, #166534);
 }
 
+.video-tutorial {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 16px auto;
+  border-radius: 14px;
+}
+
+@media (min-width: 768px) {
+  .video-tutorial {
+    max-width: 280px;
+  }
+}
+
 .frenagem {
   background: linear-gradient(135deg, #e57373, #790404);
 }
@@ -122,6 +137,43 @@ Central de acesso aos módulos periciais
 <a class="modulo transito" href="https://meirere.github.io/pwa-transito/">Perícia de Trânsito</a>
 <a class="modulo mvi" href="https://meirere.github.io/pwa-mvi/">Morte Violenta Intencional</a>
 <a class="modulo suicidio" href="https://meirere.github.io/pwa-suic-dio/">Perícia de Suicídio</a>
+<details class="guia-instalacao">
+  <summary>Como instalar no seu dispositivo</summary>
+
+  <video
+  class="video-tutorial"
+  aria-label="Tutorial para adicionar o Hub à tela inicial"
+  controls
+  playsinline
+  preload="none"
+>
+  <source src="./tutorial-tela-inicial.mp4" type="video/mp4">
+  Seu navegador não consegue reproduzir este vídeo.
+</video>
+
+  <p>
+    Você pode usar os formulários pelo navegador.
+    Para voltar mais rápido, adicione esta central à tela inicial do celular.
+  </p>
+
+  <h2>iPhone · Safari</h2>
+  <ol>
+    <li>Abra esta página no Safari e toque em <strong>Compartilhar</strong>.</li>
+    <li>Procure a opção <strong>Ver mais</strong>.</li>
+    <li>Toque em <strong>Adicionar à Tela de Início</strong>.</li>
+    <li>Se aparecer <strong>Abrir como App da Web</strong>, ative a opção.
+        Depois, toque em <strong>Adicionar</strong>.</li>
+  </ol>
+
+  <h2>Android · Chrome</h2>
+  <ol>
+    <li>Abra esta página no Chrome e toque no menu de três pontos.</li>
+    <li>Procure <strong>Adicionar à tela inicial</strong> ou
+        <strong>Instalar e criar atalho</strong>.</li>
+    <li>Escolha <strong>Criar atalho</strong> ou <strong>Instalar</strong>,
+        conforme a opção disponível, e confirme.</li>
+  </ol>
+</details>
 <a class="modulo frenagem" href="https://meirere.github.io/pwa-frenagem/">Velocidade pela Marca de Frenagem</a>
 <a class="modulo cursos" href="https://meirere.github.io/pwa-cursos/">Site CTP</a>
 
