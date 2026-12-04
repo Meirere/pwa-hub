@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hub-cache-v12';
+const CACHE_NAME = 'hub-cache-v13';
 
 const urlsToCache = [
   './',
