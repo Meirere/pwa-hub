@@ -113,6 +113,81 @@ h1 {
   background: linear-gradient(135deg, #d97706, #92400e);
 }
 
+.feedback {
+  margin-top: 30px;
+  padding: 20px;
+  border: 1px solid #383838;
+  border-radius: 18px;
+  background: #1c1c1c;
+  text-align: left;
+}
+
+.feedback h2 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+
+.feedback p {
+  margin: 0 0 16px;
+  color: #cfcfcf;
+  line-height: 1.5;
+}
+
+.feedback label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.feedback textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid #555;
+  border-radius: 12px;
+  background: #111;
+  color: white;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.feedback button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #1d4ed8;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.feedback textarea:focus-visible,
+.feedback button:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.feedback button:disabled {
+  background: #383838;
+  color: #ccc;
+  cursor: default;
+}
+
+#status-feedback {
+  margin: 12px 0 0;
+}
+
+#status-feedback:empty {
+  margin: 0;
+}
+
 footer{
     margin-top:40px;
     color:#888;
@@ -177,6 +252,34 @@ Central de acesso aos módulos periciais
 <a class="modulo frenagem" href="https://meirere.github.io/pwa-frenagem/">Velocidade pela Marca de Frenagem</a>
 <a class="modulo cursos" href="https://meirere.github.io/pwa-cursos/">Site CTP</a>
 
+<section class="feedback" aria-labelledby="titulo-feedback">
+  <h2 id="titulo-feedback">Como foi usar os formulários?</h2>
+
+  <p id="ajuda-feedback">
+    Conte pra gente se encontrou alguma dificuldade ou tem uma sugestão.
+    Descreva sua experiência sem incluir dados de casos periciais.
+  </p>
+
+  <form id="form-feedback">
+    <label for="mensagem-feedback">Sua mensagem</label>
+
+    <textarea
+      id="mensagem-feedback"
+      name="mensagem"
+      rows="4"
+      maxlength="1000"
+      aria-describedby="ajuda-feedback"
+      required
+    ></textarea>
+
+    <button id="enviar-feedback" type="submit" disabled>
+      Enviar feedback
+    </button>
+
+    <p id="status-feedback" role="status"></p>
+  </form>
+</section>
+
     
 <footer>
 © CTP
@@ -187,8 +290,120 @@ Central de acesso aos módulos periciais
 
 <script>
 
+const SUPABASE_URL = 'https://zkbgjschdjnmbczlxqcw.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_V3FoZmY217uhwXXEuMQ0-g_ghTi8Kh2';
+const CHAVE_FILA_FEEDBACK = 'ctp_feedback_pendente';
+
+const formularioFeedback = document.getElementById('form-feedback');
+const campoFeedback = document.getElementById('mensagem-feedback');
+const botaoFeedback = document.getElementById('enviar-feedback');
+const statusFeedback = document.getElementById('status-feedback');
+
+let enviandoFeedback = false;
+
+function atualizarBotaoFeedback() {
+  botaoFeedback.disabled =
+    enviandoFeedback || campoFeedback.value.trim() === '';
+}
+
+function lerFilaFeedback() {
+  return JSON.parse(localStorage.getItem(CHAVE_FILA_FEEDBACK) || '[]');
+}
+
+async function enviarFeedback(mensagem) {
+  return fetch(`${SUPABASE_URL}/rest/v1/pwa_feedback`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    },
+    body: JSON.stringify({ mensagem })
+  });
+}
+
+async function reenviarFeedbackPendente() {
+  if (!navigator.onLine || enviandoFeedback) return;
+
+  enviandoFeedback = true;
+  atualizarBotaoFeedback();
+
+  try {
+    const fila = lerFilaFeedback();
+
+    while (fila.length > 0) {
+      const resposta = await enviarFeedback(fila[0]);
+      if (!resposta.ok) return;
+
+      fila.shift();
+      localStorage.setItem(CHAVE_FILA_FEEDBACK, JSON.stringify(fila));
+      statusFeedback.textContent = 'Obrigado! Seu feedback foi enviado.';
+    }
+  } catch (erro) {
+    console.error('Falha ao reenviar feedback pendente:', erro);
+  } finally {
+    enviandoFeedback = false;
+    atualizarBotaoFeedback();
+  }
+}
+
+campoFeedback.addEventListener('input', atualizarBotaoFeedback);
+
+formularioFeedback.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+
+  const mensagem = campoFeedback.value.trim();
+  if (!mensagem || enviandoFeedback) return;
+
+  enviandoFeedback = true;
+  campoFeedback.readOnly = true;
+  atualizarBotaoFeedback();
+  statusFeedback.textContent = 'Enviando…';
+
+  try {
+    let resposta;
+
+    if (navigator.onLine) {
+      try {
+        resposta = await enviarFeedback(mensagem);
+      } catch (erro) {
+        console.error('Falha na conexão ao enviar feedback:', erro);
+      }
+    }
+
+    if (!resposta) {
+      const fila = lerFilaFeedback();
+      fila.push(mensagem);
+      localStorage.setItem(CHAVE_FILA_FEEDBACK, JSON.stringify(fila));
+
+      statusFeedback.textContent =
+        'Obrigado! Seu feedback foi salvo neste dispositivo e será enviado quando houver conexão e o aplicativo estiver aberto.';
+    } else if (resposta.ok) {
+      statusFeedback.textContent = 'Obrigado! Seu feedback foi enviado.';
+    } else {
+      statusFeedback.textContent =
+        'Não foi possível enviar o feedback. Tente novamente.';
+      return;
+    }
+
+    campoFeedback.value = '';
+  } catch (erro) {
+    console.error('Falha ao salvar feedback pendente:', erro);
+    statusFeedback.textContent =
+      'Não foi possível salvar o feedback neste dispositivo. Tente novamente.';
+  } finally {
+    enviandoFeedback = false;
+    campoFeedback.readOnly = false;
+    atualizarBotaoFeedback();
+  }
+});
+
+atualizarBotaoFeedback();
+window.addEventListener('online', reenviarFeedbackPendente);
+reenviarFeedbackPendente();
+
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.register('sw.js');
 }
 
 </script>
