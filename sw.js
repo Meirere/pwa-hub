@@ -1,17 +1,16 @@
 
 /* ==========================================
    SERVICE WORKER - HUB CTP
-   VERSÃO 16
+   VERSÃO 17
    ========================================== */
 
-const CACHE_NAME = 'hub-cache-v16';
+const CACHE_NAME = 'hub-cache-v17';
 
 const urlsToCache = [
   './',
   './index.html',
   './manifest.json',
-  './icon.png',
-  './jspdf.min.js'
+  './icon.png'
 ];
 
 /* ==========================================
